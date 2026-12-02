@@ -35,6 +35,9 @@ module ProblemBase(
 )
  where
 import DTS.Prover.Wani.Prove (prove',proveWithTerm)
+import qualified Control.Monad.Trans.Class as ListT
+import qualified ListT as ListT
+import DTS.Prover.Wani.WaniBase as WB
 import Control.Monad (forM)
 import Control.Monad.Trans (lift)
 import qualified Data.Time as TIME
@@ -60,6 +63,17 @@ oracleForTest small big =
     ("ブロッコリー","野菜") -> 0.51
     ("cola","juice") -> 0.51
     _ -> 0.1
+
+-- testWithArrow :: A.SAEnv -> A.AEnv -> A.Arrowterm -> Int -> ProofSearchResult
+-- testWithArrow sig var arrowtype maxDepth =
+--   let 
+--     setting = WB.settingDef{WB.maxdepth = maxDepth,WB.maxtime = 100000,WB.debug = 2}
+--     ioResult = searchProofWithIncrementalDepth sig var arrowtype 1 setting (Just 10) 1 (M.Just maxDepth)
+--   in ListT.lift ioResult >>= \result ->
+--     ListT.fromFoldable (map A.aTreeTojTree' (WB.trees result))
+
+-- searchProofWithIncrementalDepth :: A.SAEnv -> A.AEnv -> WB.AType -> WB.Depth -> WB.Setting -> M.Maybe Time.NominalDiffTime ->  Int -> M.Maybe Int-> IO WB.Result
+
 
 executeWithDepthMode :: Int
   -> Maybe QT.LogicSystem

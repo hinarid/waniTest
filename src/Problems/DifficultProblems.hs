@@ -26,12 +26,17 @@ yes = [
   con4,
   mp,
   s,
-  k
+  k,
+  deMorgan1,
+  deMorgan2,
+  deMorgan4,
+  deMorgan5
   ]
 
 notYes :: [TestType]
 notYes = [
-    parsEfq
+    parsEfq,
+    deMorgan3
   ]
 
 choiceTest ::TestType
@@ -197,3 +202,43 @@ k =
     varEnv = []
     pre_type =U.Pi p (U.Pi q p)
   in    (True,execute (U.ProofSearchQuery sigEnv varEnv pre_type))
+
+deMorgan1 :: TestType
+deMorgan1 =
+  let
+    sigEnv =  sigEs
+    varEnv = [U.Disj (U.Not p) (U.Not q)]
+    pre_type = U.Not (U.Sigma p q)
+  in (True,executeWithDepth 6 (U.ProofSearchQuery sigEnv varEnv pre_type))
+
+deMorgan2 :: TestType
+deMorgan2 =
+  let
+    sigEnv =  sigEs
+    varEnv = [U.Not (U.Sigma p q)]
+    pre_type = U.Disj (U.Not p) (U.Not q)
+  in (True,executeWithDNEDepth 12 (U.ProofSearchQuery sigEnv varEnv pre_type))
+
+deMorgan3 :: TestType
+deMorgan3 =
+  let
+    sigEnv =  sigEs
+    varEnv = [U.Not (U.Sigma p q)]
+    pre_type = U.Disj (U.Not p) (U.Not q)
+  in (False,executeWithDepth 9 (U.ProofSearchQuery sigEnv varEnv pre_type))
+
+deMorgan4 :: TestType
+deMorgan4 =
+  let
+    sigEnv =  sigEs
+    varEnv = [U.Not (U.Disj p q)]
+    pre_type = U.Sigma (U.Not p) (U.Not q)
+  in (True,executeWithDepth 9 (U.ProofSearchQuery sigEnv varEnv pre_type))
+
+deMorgan5 :: TestType
+deMorgan5 =
+  let
+    sigEnv =  sigEs
+    varEnv = [U.Sigma (U.Not PB.p) (U.Not PB.q)]
+    pre_type = U.Not (U.Disj PB.p PB.q)
+  in (True,executeWithDepth 9 (U.ProofSearchQuery sigEnv varEnv pre_type))

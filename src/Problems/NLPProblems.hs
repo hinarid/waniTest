@@ -10,7 +10,7 @@ import qualified Data.Text.Lazy.IO as T
 import ProblemBase as PB
 
 yes :: [PB.TestType]
-yes = [
+yes = [rothschilds,
   aGirlWritesAThesis_IsThereAGirl,
   aGirlWritesAThesis_IsThereAGirl',
   aManEntersHeWhistle_IsThereWhistler,
@@ -207,4 +207,28 @@ q624 =
     sigEnv = cussigEs
     varEnv = [U.Not (U.App (U.Con "holiday") (U.Con "today")),U.Disj (U.App (U.Con "holiday") (U.Con "today")) (U.Sigma (U.Sigma (U.Entity) (U.App (U.Con "customer") (U.Var 0))) (U.App (U.Con "WCI") (U.Proj (U.Fst) (U.Var 0))))]
     pre_type = U.Sigma (U.Entity) (U.App (U.Con "human") (U.Var 0))
+  in (True,PB.executeWithEFQDepth 9 (U.ProofSearchQuery sigEnv varEnv pre_type))
+
+-- [("Entity",type),("it",entity),("holiday",(Π entity)(Π entity)type),("customer",(Π entity)(Π entity)type),("wtbs",(Π entity)(Π entity)type),("comeIn",(Π entity)(Π entity)type),("ap",(Π entity)(Π entity)(Π ((AP 0) 1))((woman 1) 2)),("p",(Π entity)(Π entity)(Π ((professor 0) 1))((woman 1) 2))]
+-- [entity,¬(Σ entity)(Σ ((holiday it) 0))T,(Σ entity)(Σ ((holiday it) 0))T + (Σ (Σ entity)(Σ entity)(Σ ((customer 1) 0))T)(Σ entity)(Σ ((comeIn π1(1)) 0))T]
+-- unpack(2,λ.(Σ entity)(Σ entity)(Σ ((customer 1) 0))T,λ.( efq  (2 0)),λ.π1(0)) 
+-- (Σ entity)(Σ entity)(Σ ((customer 1) 0))T, 
+
+-- passed with 85060.885565s
+
+rothschilds :: TestType
+rothschilds =
+  let
+    entity = U.Enum (U.EnumLabel "entity") [U.Const "it"]
+    it = U.EConst (U.EnumLabel "entity") 0 (U.Const "it")
+    sigEnv = [
+        ("comeIn",U.Pi (entity) (U.Pi (entity) (U.Type))),
+        ("customer",U.Pi (entity) (U.Pi (entity) (U.Type))),
+        ("holiday",U.Pi (entity) (U.Pi (entity) (U.Type)))
+      ]
+    varEnv = [
+      U.Not (U.Sigma (entity) (U.Sigma (U.App (U.App (U.Con "holiday") (it)) (U.Var 0)) (U.Top))), 
+      U.Disj (U.Sigma (entity) (U.Sigma (U.App (U.App (U.Con "holiday") (it)) (U.Var 0)) (U.Top))) (U.Sigma (U.Sigma (entity) (U.Sigma (entity) (U.Sigma (U.App (U.App (U.Con "customer") (U.Var 1)) (U.Var 0)) (U.Top)))) (U.Sigma (entity) (U.Sigma (U.App (U.App (U.Con "comeIn") (U.Proj U.Fst (U.Var 1))) (U.Var 0)) (U.Top)))),
+      entity]
+    pre_type = U.Sigma (entity) (U.Sigma (entity) (U.Sigma (U.App (U.App (U.Con "customer") (U.Var 1)) (U.Var 0)) (U.Top)))
   in (True,PB.executeWithEFQDepth 9 (U.ProofSearchQuery sigEnv varEnv pre_type))

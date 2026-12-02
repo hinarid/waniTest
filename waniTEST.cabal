@@ -1,6 +1,6 @@
 cabal-version: 1.12
 
--- This file has been generated from package.yaml by hpack version 0.34.4.
+-- This file has been generated from package.yaml by hpack version 0.39.1.
 --
 -- see: https://github.com/sol/hpack
 
@@ -27,6 +27,7 @@ library
       Problems.SimpleProblems
       Problems.DifficultProblems
       Problems.NLPProblems
+      Problems.OracleProblems
   other-modules:
       Paths_waniTEST
   hs-source-dirs:
@@ -36,6 +37,7 @@ library
   build-depends:
       array >=0.5.3.0
     , base >=4.7 && <5
+    , classy-prelude-yesod ==1.5.*
     , cmdargs
     , containers >=0.4
     , data-default
@@ -47,6 +49,7 @@ library
     , split
     , text >=1.2
     , time >=1.9.3
+    , transformers >=0.6.1.0
   default-language: Haskell2010
 
 executable waniTEST
@@ -59,6 +62,7 @@ executable waniTEST
   build-depends:
       array >=0.5.3.0
     , base >=4.7 && <5
+    , classy-prelude-yesod ==1.5.*
     , cmdargs
     , containers >=0.4
     , data-default
@@ -70,5 +74,6 @@ executable waniTEST
     , split
     , text >=1.2
     , time >=1.9.3
+    , transformers >=0.6.1.0
     , waniTEST
   default-language: Haskell2010

@@ -27,6 +27,7 @@ dependencies:
   - time >= 1.9.3
   - parserModules
   - classy-prelude-yesod >=1.5 && <1.6
+  - transformers >= 0.6.1.0
 
 library:
   source-dirs: src

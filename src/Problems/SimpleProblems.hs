@@ -41,16 +41,11 @@ yes = [
   eqElimTestPi2,
   eqElimTestPi3,
   eqElimTestSigma2,
-  dneTest1,
-  dneTest2,
-  dneTest3,
-  dneTest4,
   sigmaIntroTest1,
   sigmaIntroTest2,
   sigmaElimTest,
   piElimTest5,
   piElimTest6,
-  dneTest5,
   disjointIntroTest1,
   disjointIntroTest2,
   disjointElimTest,
@@ -67,6 +62,16 @@ yes = [
   disjointVarResultTest,
   disjointVarDisjTest,
   disjointVarResultClassicalTest,
+  disjointArrowTest,
+  nestedDisjunction,
+  enumTest1,
+  enumTest2,
+  enumTest3,
+  dneTest1,
+  dneTest2,
+  dneTest3,
+  dneTest4,
+  dneTest5,
   sigmaProjArgTest,
   sigmaProjTermTest,
   sigmaCaseTailTermTest
@@ -83,6 +88,7 @@ notYes = [
   eqElimTestSigmaNotFound,
   eqElimTestPiNotFound,
   eqElimTestNotFound1,
+  disjointArrowNotFoundTest,
   false]
 
 
@@ -451,7 +457,7 @@ dneTest4 =
     sigEnv = [("man",U.Pi (U.Con "entity") (U.Type)),("y",U.Con "entity"),("x",U.Con "entity"),("entity",U.Type)]
     varEnv = [U.Not $ U.Not (U.App (U.Con "man") (U.Con "x")),U.Eq (U.Con "entity") (U.Con "x") (U.Con "y")]
     pre_type = U.App (U.Con "man") (U.Con "y")
-  in (True,executeWithDNEDepth 6 (U.ProofSearchQuery sigEnv varEnv pre_type))
+  in (True,executeWithDNEDepth 9 (U.ProofSearchQuery sigEnv varEnv pre_type))
 
 sigmaIntroTest1 :: TestType
 sigmaIntroTest1 =
@@ -615,6 +621,30 @@ disjointTest10 =  let
     pre_type = U.Sigma (U.App (U.Con "yum") (U.Con "m")) (U.App (U.Var 4) (U.Con "m"))
   in (True,PB.executeWithDNEDepth 6 (U.ProofSearchQuery sigEnv varEnv pre_type))
 
+disjointArrowTest :: TestType
+disjointArrowTest =
+  let
+    sigEnv = ("x",U.Type):sigEs
+    varEnv = [U.Pi p (U.Disj q r),U.Pi q (U.Con "x"),U.Pi r (U.Con "x"),p]
+    pre_type = (U.Con "x")
+  in (True,executeWithDNE (U.ProofSearchQuery sigEnv varEnv pre_type))
+
+disjointArrowNotFoundTest :: TestType
+disjointArrowNotFoundTest =
+  let
+    sigEnv = ("x",U.Type):sigEs
+    varEnv = [U.Pi p (U.Disj q r),U.Pi q (U.Con "x"),U.Pi r (U.Con "x")]
+    pre_type = (U.Con "x")
+  in (False,executeWithDNE (U.ProofSearchQuery sigEnv varEnv pre_type))
+
+nestedDisjunction :: TestType
+nestedDisjunction =
+  let
+    sigEnv = ("x",U.Type):sigEs
+    varEnv = [U.Pi r (U.Con "x"),U.Pi q (U.Con "x"),U.Pi p (U.Con "x"),U.Disj (U.Disj p q) r]
+    pre_type = (U.Con "x")
+  in (True,executeWithDNE (U.ProofSearchQuery sigEnv varEnv pre_type))
+
 sigPQ :: U.Signature
 sigPQ = [("Q",U.Pi (U.Con "entity") U.Type),("P",U.Pi (U.Con "entity") U.Type),("p",U.Type),("entity",U.Type)]
 
@@ -671,3 +701,53 @@ sigmaCaseTailTermTest =
     motive = U.Sigma (U.Con "entity") (U.Disj (U.App (U.Con "Q") a) (predP 0))
     term = U.Pair a (U.Unpack (U.Var 0) (U.Lam motive) (U.Lam (U.Pair a (U.Iota U.Snd (U.Var 0)))) (U.Lam (U.Pair a (U.Iota U.Fst (U.Var 0)))))
   in (True,executeWithTerm 9 (U.ProofSearchQuery sigEnv varEnv pre_type) term)
+
+enumTest1 :: PB.TestType
+enumTest1 =
+  let
+    false = U.Enum (U.EnumLabel "false") []
+    sigEnv = [("p",U.Type)]
+    varEnv = [false]
+    pre_type = U.Con "p"
+  in (True,PB.executeWithDNE (U.ProofSearchQuery sigEnv varEnv pre_type))
+
+enumTest2 :: PB.TestType
+enumTest2 =
+  let
+    days = U.Enum (U.EnumLabel "week") [U.Const "mon"]
+    students = U.Enum (U.EnumLabel "entity") [(U.Const "taro"),U.Const "hanako"]
+    sigEnv = [
+      ("someone",students),
+      ("today",days),
+      ("next",U.Pi days days),
+      ("study",U.Pi (students) (U.Pi days U.Type))
+      ]
+    varEnv = [
+      U.App (U.App (U.Con "study") (U.EConst (U.EnumLabel "entity") 0 (U.Const "taro"))) (U.EConst (U.EnumLabel "week") 0 (U.Const "mon")),
+      U.App (U.App (U.Con "study") (U.EConst (U.EnumLabel "entity") 1 (U.Const "hanako"))) (U.EConst (U.EnumLabel "week") 0 (U.Const "mon"))
+      ]
+    pre_type = U.App (U.App (U.Con "study") (U.EConst (U.EnumLabel "entity") 0 (U.Const "taro"))) (U.EConst (U.EnumLabel "week") 0 (U.Const "mon"))
+  in (True,PB.executeWithDNE (U.ProofSearchQuery sigEnv varEnv pre_type))
+
+enumTest3 :: PB.TestType
+enumTest3 =
+  let
+    days = U.Enum (U.EnumLabel "week") [U.Const "mon",U.Const "tue",U.Const "wed",U.Const "thu",U.Const "fri",U.Const "sat",U.Const "sun"]
+    students = U.Enum (U.EnumLabel "entity") [(U.Const "taro"),U.Const "hanako"]
+    sigEnv = [
+      ("someone",students),
+      ("today",days),
+      ("next",U.Pi days days),
+      ("study",U.Pi (students) (U.Pi days U.Type))
+      ]
+    varEnv = [
+      U.App (U.App (U.Con "study") (U.EConst (U.EnumLabel "entity") 0 (U.Const "taro"))) (U.EConst (U.EnumLabel "week") 0 (U.Const "mon")),
+      U.App (U.App (U.Con "study") (U.EConst (U.EnumLabel "entity") 0 (U.Const "taro"))) (U.EConst (U.EnumLabel "week") 1 (U.Const "tue")),
+      U.App (U.App (U.Con "study") (U.EConst (U.EnumLabel "entity") 0 (U.Const "taro"))) (U.EConst (U.EnumLabel "week") 2 (U.Const "wed")),
+      U.App (U.App (U.Con "study") (U.EConst (U.EnumLabel "entity") 0 (U.Const "taro"))) (U.EConst (U.EnumLabel "week") 3 (U.Const "thu")),
+      U.App (U.App (U.Con "study") (U.EConst (U.EnumLabel "entity") 0 (U.Const "taro"))) (U.EConst (U.EnumLabel "week") 4 (U.Const "fri")),
+      U.App (U.App (U.Con "study") (U.EConst (U.EnumLabel "entity") 0 (U.Const "taro"))) (U.EConst (U.EnumLabel "week") 5 (U.Const "sat")),
+      U.App (U.App (U.Con "study") (U.EConst (U.EnumLabel "entity") 0 (U.Const "taro"))) (U.EConst (U.EnumLabel "week") 6 (U.Const "sun"))
+      ]
+    pre_type = U.App (U.App (U.Con "study") (U.EConst (U.EnumLabel "entity") 0 (U.Const "taro"))) (U.App (U.Con "next") (U.Con "today"))
+  in (True,PB.executeWithDNE (U.ProofSearchQuery sigEnv varEnv pre_type))

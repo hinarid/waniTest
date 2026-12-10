@@ -698,5 +698,5 @@ sigmaCaseTailTermTest =
     varEnv = [U.Disj (U.App (U.Con "P") a) (U.App (U.Con "Q") a)]
     pre_type = U.Sigma (U.Con "entity") (U.Sigma (U.Con "entity") (U.Disj (predQ 1) (predP 0)))
     motive = U.Sigma (U.Con "entity") (U.Disj (U.App (U.Con "Q") a) (predP 0))
-    term = U.Pair a (U.Unpack (U.Var 0) (U.Lam motive) (U.Lam (U.Pair a (U.Iota U.Snd (U.Var 0)))) (U.Lam (U.Pair a (U.Iota U.Fst (U.Var 0)))))
+    term = U.Pair a (U.Unpack (U.Lam motive) (U.Var 0) (U.Lam (U.Pair a (U.Iota U.Snd (U.Var 0)))) (U.Lam (U.Pair a (U.Iota U.Fst (U.Var 0)))))
   in (True,executeWithTerm 9 (U.ProofSearchQuery sigEnv varEnv pre_type) term)

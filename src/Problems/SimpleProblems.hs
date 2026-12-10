@@ -48,6 +48,8 @@ yes = [
   sigmaIntroTest1,
   sigmaIntroTest2,
   sigmaElimTest,
+  sigmaElimTest2,
+  sigmaElimTest3,
   piElimTest5,
   piElimTest6,
   dneTest5,
@@ -502,6 +504,33 @@ sigmaElimTest =
               ]
     varEnv = [U.Pi (U.Entity) (U.Sigma (U.Entity) (U.App (U.App (U.Con "love") (U.Var 1)) (U.Var 0)))]
     pre_type = U.Sigma (U.Entity) (U.App (U.App (U.Con "love") (U.Con "taro")) (U.Var 0))
+  in (True,PB.executeWithDepth 6 (U.ProofSearchQuery sigEnv varEnv pre_type))
+
+sigmaElimTest2 :: PB.TestType
+sigmaElimTest2 =
+  let
+    sigEnv = [  
+                ("p",U.Pi U.Entity U.Type),
+                ("q",U.Pi U.Entity U.Type),
+                ("a",U.Sigma U.Entity (U.App (U.Con "p") (U.Var 0))),
+                ("b",U.Sigma U.Entity (U.App (U.Con "q") (U.Var 0)))
+              ]
+    varEnv = []
+    pre_type = U.App (U.Con "p") (U.Proj U.Fst (U.Con "a"))
+  in (True,PB.executeWithDepth 6 (U.ProofSearchQuery sigEnv varEnv pre_type))
+
+--  例:a : (x:entity) × p(x)、b : (x:entity) × q(x) を signature に a, b の順で入れると、p(π1 a) の証明が見つかりません(b, a の順なら見つかります)。
+sigmaElimTest3 :: PB.TestType
+sigmaElimTest3 =
+  let
+    sigEnv = [  
+                ("p",U.Pi U.Entity U.Type),
+                ("q",U.Pi U.Entity U.Type),
+                ("b",U.Sigma U.Entity (U.App (U.Con "q") (U.Var 0))),
+                ("a",U.Sigma U.Entity (U.App (U.Con "p") (U.Var 0)))
+              ]
+    varEnv = []
+    pre_type = U.App (U.Con "p") (U.Proj U.Fst (U.Con "a"))
   in (True,PB.executeWithDepth 6 (U.ProofSearchQuery sigEnv varEnv pre_type))
 
 dneTest5 :: TestType

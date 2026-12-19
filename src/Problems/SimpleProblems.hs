@@ -69,6 +69,10 @@ yes = [
   disjointVarResultTest,
   disjointVarDisjTest,
   disjointVarResultClassicalTest,
+  disjointArrowTest,
+  nestedDisjunction,
+  disjointElimDependentHypTest,
+  disjointElimSameTypeTwoTest,
   sigmaProjArgTest,
   sigmaProjTermTest,
   sigmaCaseTailTermTest
@@ -85,6 +89,8 @@ notYes = [
   eqElimTestSigmaNotFound,
   eqElimTestPiNotFound,
   eqElimTestNotFound1,
+  disjointArrowNotFoundTest,
+  disjointElimSameTypeTwoMissingTest,
   false]
 
 
@@ -700,3 +706,73 @@ sigmaCaseTailTermTest =
     motive = U.Sigma (U.Con "entity") (U.Disj (U.App (U.Con "Q") a) (predP 0))
     term = U.Pair a (U.Unpack (U.Lam motive) (U.Var 0) (U.Lam (U.Pair a (U.Iota U.Snd (U.Var 0)))) (U.Lam (U.Pair a (U.Iota U.Fst (U.Var 0)))))
   in (True,executeWithTerm 9 (U.ProofSearchQuery sigEnv varEnv pre_type) term)
+
+disjointArrowTest :: TestType
+disjointArrowTest =
+  let
+    sigEnv = ("x",U.Type):sigEs
+    varEnv = [U.Pi p (U.Disj q r),U.Pi q (U.Con "x"),U.Pi r (U.Con "x"),p]
+    pre_type = (U.Con "x")
+  in (True,executeWithDNE (U.ProofSearchQuery sigEnv varEnv pre_type))
+
+disjointArrowNotFoundTest :: TestType
+disjointArrowNotFoundTest =
+  let
+    sigEnv = ("x",U.Type):sigEs
+    varEnv = [U.Pi p (U.Disj q r),U.Pi q (U.Con "x"),U.Pi r (U.Con "x")]
+    pre_type = (U.Con "x")
+  in (False,executeWithDNE (U.ProofSearchQuery sigEnv varEnv pre_type))
+
+nestedDisjunction :: TestType
+nestedDisjunction =
+  let
+    sigEnv = ("x",U.Type):sigEs
+    varEnv = [U.Pi r (U.Con "x"),U.Pi q (U.Con "x"),U.Pi p (U.Con "x"),U.Disj (U.Disj p q) r]
+    pre_type = (U.Con "x")
+  in (True,executeWithDNE (U.ProofSearchQuery sigEnv varEnv pre_type))
+
+-- 選言の除去（+E）で仮定の巻き込みと同じ型の選言を区別する問題（lightblue fix356 / issue #356）
+-- varEnv は先頭ほど新しい仮定（先頭の Var 0 が次の要素を指す）
+
+-- | 仮定の型に選言の項 u が現れる問題
+-- DTS では unpack_{\x. Q(x) -> C} u (λa. l1 a) (λb. l2 b) (h) : C で証明できる
+disjointElimDependentHypTest :: TestType
+disjointElimDependentHypTest =
+  let
+    aOrB = U.Disj (U.Con "A") (U.Con "B")
+    sigEnv =
+      [ ("A", U.Type), ("B", U.Type), ("C", U.Type)
+      , ("Q", U.Pi aOrB U.Type)
+      ]
+    varEnv =
+      [ U.Pi (U.Con "B") (U.Pi (U.App (U.Con "Q") (U.Iota U.Snd (U.Var 0))) (U.Con "C"))   -- l2 : (b:B) -> Q(ι2 b) -> C
+      , U.Pi (U.Con "A") (U.Pi (U.App (U.Con "Q") (U.Iota U.Fst (U.Var 0))) (U.Con "C"))   -- l1 : (a:A) -> Q(ι1 a) -> C
+      , U.App (U.Con "Q") (U.Var 0)                                                         -- h : Q(u)
+      , aOrB                                                                                -- u : A + B
+      ]
+    pre_type = U.Con "C"
+  in (True, executeWithDepth 9 (U.ProofSearchQuery sigEnv varEnv pre_type))
+
+-- | 同じ型の選言を 2 つ持つ問題（u1, u2 : A + B）．両方を割る必要がある
+disjointElimSameTypeTwoTest :: TestType
+disjointElimSameTypeTwoTest = (True, executeWithDepth 9 (disjointSameTypeQuery True))
+
+-- | 上の問題から B, B の組（f4）を除いたもの．証明できないでほしい
+disjointElimSameTypeTwoMissingTest :: TestType
+disjointElimSameTypeTwoMissingTest = (False, executeWithDepth 9 (disjointSameTypeQuery False))
+
+disjointSameTypeQuery :: Bool -> U.ProofSearchQuery
+disjointSameTypeQuery full =
+  let
+    a = U.Con "A"
+    b = U.Con "B"
+    c = U.Con "C"
+    sigEnv = [ ("A", U.Type), ("B", U.Type), ("C", U.Type) ]
+    fs =
+      [ U.Pi a (U.Pi a c)   -- f1 : A -> A -> C
+      , U.Pi a (U.Pi b c)   -- f2 : A -> B -> C
+      , U.Pi b (U.Pi a c)   -- f3 : B -> A -> C
+      ]
+      ++ (if full then [U.Pi b (U.Pi b c)] else [])   -- f4 : B -> B -> C
+    varEnv = fs ++ [U.Disj a b, U.Disj a b]   -- u2, u1 : A + B
+  in U.ProofSearchQuery sigEnv varEnv c

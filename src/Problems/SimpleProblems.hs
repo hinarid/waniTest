@@ -73,6 +73,7 @@ yes = [
   nestedDisjunction,
   disjointElimDependentHypTest,
   disjointElimSameTypeTwoTest,
+  disjointElimSameTypeDependentTest,
   sigmaProjArgTest,
   sigmaProjTermTest,
   sigmaCaseTailTermTest
@@ -776,3 +777,27 @@ disjointSameTypeQuery full =
       ++ (if full then [U.Pi b (U.Pi b c)] else [])   -- f4 : B -> B -> C
     varEnv = fs ++ [U.Disj a b, U.Disj a b]   -- u2, u1 : A + B
   in U.ProofSearchQuery sigEnv varEnv c
+
+-- | 同じ型の選言 u1, u2 を，それぞれ仮定を巻き込んで両方割る必要がある問題
+disjointElimSameTypeDependentTest :: TestType
+disjointElimSameTypeDependentTest =
+  let
+    aOrB = U.Disj (U.Con "A") (U.Con "B")
+    q t = U.App (U.Con "Q") t
+    r t = U.App (U.Con "R") t
+    sigEnv =
+      [ ("A", U.Type), ("B", U.Type), ("C", U.Type), ("D", U.Type)
+      , ("Q", U.Pi aOrB U.Type), ("R", U.Pi aOrB U.Type)
+      ]
+    -- 先頭ほど新しい．h1 の文脈 [u2,u1] で u1 = Var 1，h2 の文脈 [h1,u2,u1] で u2 = Var 1
+    varEnv =
+      [ U.Pi (U.Con "B") (U.Pi (r (U.Iota U.Snd (U.Var 0))) (U.Pi (U.Con "D") (U.Con "C")))  -- m2
+      , U.Pi (U.Con "A") (U.Pi (r (U.Iota U.Fst (U.Var 0))) (U.Pi (U.Con "D") (U.Con "C")))  -- m1
+      , U.Pi (U.Con "B") (U.Pi (q (U.Iota U.Snd (U.Var 0))) (U.Con "D"))                    -- k2
+      , U.Pi (U.Con "A") (U.Pi (q (U.Iota U.Fst (U.Var 0))) (U.Con "D"))                    -- k1
+      , r (U.Var 1)                                                                         -- h2 : R(u2)
+      , q (U.Var 1)                                                                         -- h1 : Q(u1)
+      , aOrB                                                                                -- u2
+      , aOrB                                                                                -- u1
+      ]
+  in (True, executeWithDepth 12 (U.ProofSearchQuery sigEnv varEnv (U.Con "C")))

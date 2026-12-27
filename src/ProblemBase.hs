@@ -72,7 +72,7 @@ executeWithDepthModeOracle :: Bool
   -> Maybe QT.LogicSystem
   -> U.ProofSearchQuery
   -> ProofSearchResult
-executeWithDepthModeOracle enableOracle depth mode = prove' QT.defaultProofSearchSetting{QT.maxDepth=Just depth,QT.maxTime=Just 600000000,QT.logicSystem=mode,QT.oracle = M.Just oracleForTest,QT.enableEquality=True}
+executeWithDepthModeOracle enableOracle depth mode = prove' QT.defaultProofSearchSetting{QT.maxDepth=Just depth,QT.maxTime=Just 600000000,QT.logicSystem=mode,QT.oracle = M.Just oracleForTest,QT.enableEquality=True} QT.AllProof
 
 executeWithOracle :: Int
   -> U.ProofSearchQuery

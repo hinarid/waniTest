@@ -15,7 +15,7 @@ extra-deps:
     commit: f10c7c0d974cf63ed7e4c8b1dd5c3f82c2e29802
   - classy-prelude-yesod-1.5.0@sha256:8f7e183bdfd6d2ea9674284c4f285294ab086aff60d9be4e5d7d2f3c1a2b05b7,1330
   - git: http://github.com/DaisukeBekki/lightblue
-    commit: 47a1fc71ff761242dddd964e5c048e3451f8c57e
+    commit: b9a318cf29a21ac88675fe428f6a5cba4ce46a8d
 
 
 build:
